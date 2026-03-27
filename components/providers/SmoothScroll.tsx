@@ -1,7 +1,7 @@
 "use client";
 
 import { type ReactNode } from "react";
-import { ReactLenis } from "@lenis/react";
+import { ReactLenis } from "@studio-freight/react-lenis";
 
 interface SmoothScrollProps {
   children: ReactNode;
