@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AURA | Digital Presence, Redefined
 
-## Getting Started
+![AURA Hero](https://aura.example.com/placeholder-hero-image.png)
 
-First, run the development server:
+AURA is a next-generation identity layer for the internet. This repository contains the Awwwards-tier frontend landing page built to showcase the AURA ecosystem—combining WebGL-powered 3D rendering, cinematic scroll animations, and a rich, glassmorphic UI.
+
+## 🌟 Features
+
+- **3D Cinematic Hero:** Powered by React Three Fiber and GSAP, featuring a scroll-driven glass torus knot.
+- **Micro-interactions:** Magnetic buttons, spotlight hover effects, and spring-based animations.
+- **Bento Grid Layout:** Fully responsive, premium ecosystem feature showcase.
+- **Dynamic Theming:** Seamless transition between dark (cinematic purple) and light (vibrant blue) modes.
+- **Procedural Noise:** Film grain overlay with a soft breathing animation for a tactile, physical texture.
+
+## 🛠️ Tech Stack
+
+- **Framework:** [Next.js 16](https://nextjs.org/) (App Router)
+- **3D Graphics:** [Three.js](https://threejs.org/) + [@react-three/fiber](https://r3f.docs.pmnd.rs/) + [@react-three/drei](https://github.com/pmndrs/drei)
+- **Animations:** [Framer Motion](https://www.framer.com/motion/) + [GSAP](https://gsap.com/)
+- **Styling:** [Tailwind CSS v4](https://tailwindcss.com/)
+- **Smooth Scrolling:** [Lenis](https://github.com/studio-freight/lenis)
+
+## 🚀 Getting Started
+
+First, install the dependencies:
+
+```bash
+npm install
+```
+
+Then, run the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 📂 Project Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `app/`: Next.js App Router endpoints, layout, and global CSS.
+- `components/canvas/`: WebGL elements (Scene, GlassShape) driven by R3F.
+- `components/layout/`: Global layout components like the Header and interactive Footer.
+- `components/ui/`: Reusable interface primitives (BentoGrid, MagneticButtons, NoiseOverlay).
+- `lib/`: Utility functions like `clsx` and `tailwind-merge`.
 
-## Learn More
+## 📄 License
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+This project is licensed under the MIT License - see the LICENSE file for details.

@@ -1,65 +1,171 @@
-import Image from "next/image";
+"use client";
+
+import { useState, useRef } from "react";
+import dynamic from "next/dynamic";
+import { motion, type Variants, useScroll, useTransform } from "framer-motion";
+import Preloader from "@/components/ui/Preloader";
+import ScrollSections from "@/components/ui/ScrollSections";
+
+/** Dynamically import the R3F Scene — keeps Three.js out of the initial bundle */
+const Scene = dynamic(() => import("@/components/canvas/Scene"), { ssr: false });
+import BentoGrid from "@/components/ui/BentoGrid";
+import Footer from "@/components/layout/Footer";
+
+/** Cinematic cubic bezier used throughout AURA */
+const REVEAL_EASE: [number, number, number, number] = [0.76, 0, 0.24, 1];
+
+/** Stagger container for the hero text reveal */
+const containerVariants: Variants = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.1,
+      delayChildren: 0.1,
+    },
+  },
+};
+
+/** Individual line item slide-up reveal */
+const itemVariants: Variants = {
+  hidden: { y: "100%" },
+  visible: {
+    y: "0%",
+    transition: { duration: 1, ease: REVEAL_EASE },
+  },
+};
 
 export default function Home() {
+  const [heroReady, setHeroReady] = useState(false);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  // Track scroll for cinematic fade out of the hero text
+  const { scrollY } = useScroll();
+  const heroOpacity = useTransform(scrollY, [0, 400], [1, 0]);
+
+  // Parallax effect for the background "AURA"
+  const { scrollYProgress } = useScroll({
+    target: scrollContainerRef,
+    offset: ["start start", "end end"]
+  });
+  const backgroundY = useTransform(scrollYProgress, [0, 1], ["0%", "30%"]);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <>
+      <Preloader onComplete={() => setHeroReady(true)} />
+
+      {/* Main content wrapper — bg-background hides footer underneath */}
+      <main className="relative z-10 bg-background">
+
+        {/* ══════════════════════════════════════════
+            SCROLL CONTAINER — 400vh of scroll room
+            for GSAP ScrollTrigger to scrub through
+            ══════════════════════════════════════════ */}
+        <div ref={scrollContainerRef} className="relative" style={{ height: "400vh" }}>
+
+          {/* ── Sticky Viewport Layer ── */}
+          <div className="sticky top-0 h-screen w-full overflow-hidden">
+            {/* Z-0: Giant background typography */}
+            <motion.div 
+              style={{ y: backgroundY }}
+              className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              <span className="text-[25vw] font-bold leading-none tracking-tighter text-foreground/3 select-none drop-shadow-[0_0_15px_rgba(123,97,255,0.15)] dark:drop-shadow-none transition-all duration-700">
+                AURA
+              </span>
+            </motion.div>
+
+            {/* Z-10: 3D Canvas Scene (pinned) */}
+            <div className="absolute inset-0 z-10 pointer-events-none" aria-hidden="true">
+              {heroReady && (
+                <Scene scrollContainerRef={scrollContainerRef} />
+              )}
+            </div>
+
+            {/* Z-20: Hero foreground text */}
+            <motion.div 
+              style={{ opacity: heroOpacity }}
+              className="absolute bottom-20 left-6 sm:left-12 z-20 pointer-events-none"
             >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+              <motion.div
+                variants={containerVariants}
+                initial="hidden"
+                animate={heroReady ? "visible" : "hidden"}
+                className="flex flex-col items-start"
+              >
+                <div className="overflow-hidden pb-2">
+                  <motion.h1
+                    variants={itemVariants}
+                    className="font-medium leading-[0.9] tracking-tighter text-foreground"
+                    style={{ fontSize: "clamp(2rem, 5vw, 5rem)" }}
+                  >
+                    DIGITAL PRESENCE,
+                  </motion.h1>
+                </div>
+
+                <div className="overflow-hidden pb-4">
+                  <motion.div variants={itemVariants}>
+                    <span
+                      style={{ fontSize: "clamp(2rem, 5vw, 5rem)" }}
+                      className="font-medium leading-[0.9] tracking-tighter bg-linear-to-r from-foreground via-[#7B61FF] to-foreground bg-clip-text text-transparent"
+                    >
+                      REDEFINED.
+                    </span>
+                  </motion.div>
+                </div>
+
+                <div className="overflow-hidden mt-6">
+                  <motion.p
+                    variants={itemVariants}
+                    className="max-w-xl font-light text-muted"
+                    style={{ fontSize: "clamp(0.875rem, 1.25vw, 1.25rem)" }}
+                  >
+                    A next-generation identity layer for the internet.
+                  </motion.p>
+                </div>
+                <div className="overflow-hidden">
+                  <motion.p
+                    variants={itemVariants}
+                    className="max-w-xl font-light text-muted"
+                    style={{ fontSize: "clamp(0.875rem, 1.25vw, 1.25rem)" }}
+                  >
+                    Own your narrative. Amplify your signal.
+                  </motion.p>
+                </div>
+
+                <div className="overflow-hidden mt-8">
+                  <motion.div
+                    variants={itemVariants}
+                    className="h-px w-48 bg-linear-to-r from-transparent via-accent/40 to-transparent"
+                  />
+                </div>
+              </motion.div>
+            </motion.div>
+
+            {/* Scroll indicator */}
+            <div
+              className="absolute bottom-10 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center gap-2 pointer-events-none transition-opacity duration-1000"
+              style={{ opacity: heroReady ? 1 : 0 }}
+            >
+              <span className="text-[10px] uppercase tracking-[0.3em] text-muted/50">
+                Scroll
+              </span>
+              <div className="relative h-8 w-px overflow-hidden bg-muted/10">
+                <div className="animate-scroll-line absolute left-0 top-0 h-3 w-full bg-linear-to-b from-accent/60 to-transparent" />
+              </div>
+            </div>
+          </div>
+
+          {/* ── Scrollytelling Text Overlays ── */}
+          <ScrollSections />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+
+        {/* ── Features Bento Grid ── */}
+        <BentoGrid />
       </main>
-    </div>
+
+      {/* Footer sits OUTSIDE main, with sticky bottom-0 z-[-1].
+          Main's bg-background scrolls over it, revealing it at the end. */}
+      <Footer />
+    </>
   );
 }
